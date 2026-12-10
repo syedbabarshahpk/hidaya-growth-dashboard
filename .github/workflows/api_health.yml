@@ -15,13 +15,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run 9-API Health Check & Alerting
+      - name: Run 10-API Health & Credit Check
         env:
           WA_PHONE_NUMBER_ID: ${{ secrets.WA_PHONE_NUMBER_ID }}
           WA_ACCESS_TOKEN: ${{ secrets.WA_ACCESS_TOKEN }}
           WA_TO_NUMBER: ${{ secrets.WA_TO_NUMBER }}
+          WA_TEMPLATE_NAME: ${{ secrets.WA_TEMPLATE_NAME }}
+          WA_TEMPLATE_LANG: ${{ secrets.WA_TEMPLATE_LANG }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
         run: python3 scripts/check_api_health.py
 
       - name: Commit updated api_health.json to Dashboard

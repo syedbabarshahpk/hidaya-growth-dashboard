@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Hidaya 24/7 API Health Monitor
-Checks all 9 critical external APIs Hidaya depends on, updates api_health.json
-for the Hidaya Growth Command dashboard, and sends instant WhatsApp alerts on
-UP -> DOWN and DOWN -> UP state transitions (when WA secrets are configured).
+Hidaya 24/7 API Health & Credit/Quota Monitor
+Checks all 10 critical external APIs Hidaya depends on (including real 1-token AI
+inference probes to catch out-of-credit / quota exhaustion errors), updates
+api_health.json for the Hidaya Growth Command dashboard, and sends instant
+WhatsApp alerts on UP -> DOWN and DOWN -> UP state transitions.
 """
 
 import datetime
@@ -20,13 +21,105 @@ MAX_HISTORY = 36
 REMINDER_COOLDOWN_SEC = 7200  # 2 hours
 
 
+def _extract_error_msg(body):
+    try:
+        data = json.loads(body)
+        err = data.get("error")
+        if isinstance(err, dict):
+            msg = err.get("message") or err.get("status") or err.get("code") or ""
+            return str(msg).strip()[:120]
+        if isinstance(err, str):
+            return err.strip()[:120]
+    except Exception:
+        pass
+    return ""
+
+
+def _validate_groq(code, body, has_key):
+    if not has_key:
+        if code in (200, 401):
+            return True, f"Edge Only ({code}) - add GROQ_API_KEY for credit check"
+        return False, f"HTTP {code}"
+
+    msg = _extract_error_msg(body)
+    low = (msg + " " + body[:300]).lower()
+    if code == 200:
+        try:
+            data = json.loads(body)
+            if data.get("choices"):
+                return True, "Live Inference & Credits OK"
+        except Exception:
+            pass
+        return False, "Empty Groq completion response"
+    if code == 402 or "insufficient_quota" in low or "billing" in low or "credit" in low or "balance" in low:
+        return False, f"OUT OF CREDIT / BILLING LIMIT (HTTP {code})"
+    if code == 429 or "rate_limit" in low or "quota" in low:
+        return False, f"QUOTA / RATE LIMIT EXHAUSTED (HTTP {code})"
+    if code == 401 or "invalid_api_key" in low:
+        return False, f"INVALID / REVOKED API KEY (HTTP {code})"
+    if code == 403:
+        return False, f"ACCESS DENIED / ACCOUNT BLOCKED (HTTP {code})"
+    return False, f"HTTP {code}" + (f": {msg}" if msg else "")
+
+
+def _validate_gemini(code, body, has_key):
+    if not has_key:
+        if code in (200, 400, 403):
+            return True, f"Edge Only ({code}) - add GEMINI_API_KEY for credit check"
+        return False, f"HTTP {code}"
+
+    msg = _extract_error_msg(body)
+    low = (msg + " " + body[:300]).lower()
+    if code == 200:
+        try:
+            data = json.loads(body)
+            if data.get("candidates"):
+                return True, "Live Inference & Credits OK"
+        except Exception:
+            pass
+        return False, "Empty Gemini response"
+    if code == 429 or "resource_exhausted" in low or "quota" in low:
+        return False, f"OUT OF CREDIT / QUOTA EXHAUSTED (HTTP {code})"
+    if code == 403 or "billing" in low or "permission_denied" in low:
+        return False, f"BILLING DISABLED / KEY BLOCKED (HTTP {code})"
+    if code == 400 and ("api_key_invalid" in low or "api key not valid" in low):
+        return False, f"INVALID API KEY (HTTP {code})"
+    return False, f"HTTP {code}" + (f": {msg}" if msg else "")
+
+
+def _validate_google_places(code, body, has_key):
+    if not has_key:
+        if code in (200, 400, 403):
+            return True, f"Edge Only ({code}) - add GOOGLE_MAPS_API_KEY for billing check"
+        return False, f"HTTP {code}"
+
+    msg = _extract_error_msg(body)
+    low = (msg + " " + body[:300]).lower()
+    if code == 200:
+        try:
+            data = json.loads(body)
+            if isinstance(data.get("places"), list):
+                return True, "Live Places API & Billing OK"
+        except Exception:
+            pass
+        return True, "HTTP 200 OK"
+    if code == 429 or "resource_exhausted" in low or "quota" in low:
+        return False, f"QUOTA EXHAUSTED (HTTP {code})"
+    if code == 403 or "billing" in low or "permission_denied" in low:
+        return False, f"BILLING DISABLED / KEY DENIED (HTTP {code})"
+    if code == 400 and ("api_key_invalid" in low or "api key not valid" in low):
+        return False, f"INVALID API KEY (HTTP {code})"
+    return False, f"HTTP {code}" + (f": {msg}" if msg else "")
+
+
 def build_checks():
     today = datetime.datetime.now(datetime.timezone.utc)
     y, m = today.year, today.month
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    maps_key = os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
 
-    return [
+    checks = [
         {
             "id": "aladhan_calendar_canonical",
             "name": "Aladhan Prayer Calendar (v2.2+)",
@@ -123,58 +216,110 @@ def build_checks():
         },
         {
             "id": "groq_ai",
-            "name": "Groq AI API",
+            "name": "Groq AI API (Inference & Credits)",
             "category": "AI",
             "feature": "Idrak AI, Hadith Search & Tafseer",
-            "method": "GET",
-            "url": "https://api.groq.com/openai/v1/models",
+            "method": "POST" if groq_key else "GET",
+            "url": (
+                "https://api.groq.com/openai/v1/chat/completions"
+                if groq_key
+                else "https://api.groq.com/openai/v1/models"
+            ),
             "headers": (
-                {"User-Agent": "HidayaHealthMonitor/1.0", "Authorization": f"Bearer {groq_key}"}
+                {
+                    "User-Agent": "HidayaHealthMonitor/1.0",
+                    "Authorization": f"Bearer {groq_key}",
+                    "Content-Type": "application/json",
+                }
                 if groq_key
                 else {"User-Agent": "HidayaHealthMonitor/1.0"}
             ),
-            "validate": lambda c, b: (
-                ((True, "Authenticated OK") if c == 200 else (False, f"HTTP {c}"))
+            "body": (
+                json.dumps({
+                    "model": "openai/gpt-oss-20b",
+                    "messages": [{"role": "user", "content": "hi"}],
+                    "max_tokens": 1,
+                    "temperature": 0,
+                }).encode("utf-8")
                 if groq_key
-                else ((True, f"Edge OK ({c})") if c in (200, 401) else (False, f"HTTP {c}"))
+                else None
             ),
+            "validate": lambda c, b: _validate_groq(c, b, bool(groq_key)),
         },
         {
             "id": "gemini_ai",
-            "name": "Google Gemini AI API",
+            "name": "Google Gemini AI (Inference & Credits)",
             "category": "AI",
             "feature": "Umrah Q&A & AI Fallback",
-            "method": "GET",
+            "method": "POST" if gemini_key else "GET",
             "url": (
-                f"https://generativelanguage.googleapis.com/v1beta/models?key={gemini_key}"
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
                 if gemini_key
                 else "https://generativelanguage.googleapis.com/v1beta/models"
             ),
-            "headers": {"User-Agent": "HidayaHealthMonitor/1.0"},
-            "validate": lambda c, b: (
-                ((True, "Authenticated OK") if c == 200 else (False, f"HTTP {c}"))
+            "headers": (
+                {"User-Agent": "HidayaHealthMonitor/1.0", "Content-Type": "application/json"}
                 if gemini_key
-                else ((True, f"Edge OK ({c})") if c in (200, 400, 403) else (False, f"HTTP {c}"))
+                else {"User-Agent": "HidayaHealthMonitor/1.0"}
             ),
+            "body": (
+                json.dumps({
+                    "contents": [{"parts": [{"text": "hi"}]}],
+                    "generationConfig": {"maxOutputTokens": 1},
+                }).encode("utf-8")
+                if gemini_key
+                else None
+            ),
+            "validate": lambda c, b: _validate_gemini(c, b, bool(gemini_key)),
+        },
+        {
+            "id": "google_places_mosques",
+            "name": "Google Places API (Nearby Mosques)",
+            "category": "Location",
+            "feature": "Mosque Finder & Google Cloud Billing",
+            "method": "POST",
+            "url": "https://places.googleapis.com/v1/places:searchText",
+            "headers": (
+                {
+                    "User-Agent": "HidayaHealthMonitor/1.0",
+                    "Content-Type": "application/json",
+                    "X-Goog-Api-Key": maps_key,
+                    # Essentials (IDs Only) SKU on searchText is $0.00 unlimited free
+                    "X-Goog-FieldMask": "places.id",
+                }
+                if maps_key
+                else {
+                    "User-Agent": "HidayaHealthMonitor/1.0",
+                    "Content-Type": "application/json",
+                }
+            ),
+            "body": json.dumps({"textQuery": "mosque in Doha", "maxResultCount": 1}).encode("utf-8"),
+            "validate": lambda c, b: _validate_google_places(c, b, bool(maps_key)),
         },
     ]
+    return checks
 
 
 def run_single_check(check):
     t0 = time.time()
-    req = urllib.request.Request(check["url"], method=check["method"], headers=check["headers"])
+    req = urllib.request.Request(
+        check["url"],
+        data=check.get("body"),
+        method=check["method"],
+        headers=check["headers"],
+    )
     code = 0
     body = ""
     err_msg = ""
     try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with urllib.request.urlopen(req, timeout=15) as resp:
             code = resp.status
-            if check["method"] == "GET":
+            if check["method"] != "HEAD":
                 body = resp.read().decode("utf-8", "ignore")
     except urllib.error.HTTPError as e:
         code = e.code
         try:
-            body = e.read().decode("utf-8", "ignore") if check["method"] == "GET" else ""
+            body = e.read().decode("utf-8", "ignore") if check["method"] != "HEAD" else ""
         except Exception:
             body = ""
     except Exception as e:
@@ -210,42 +355,109 @@ def format_duration(seconds):
     return f"{mins // 60}h {mins % 60}m"
 
 
+def _post_json(url, payload, headers):
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return resp.status, resp.read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, e.read().decode("utf-8", "ignore")
+        except Exception:
+            return e.code, ""
+    except Exception as e:
+        return 0, str(e)
+
+
 def send_whatsapp_alert(body_text):
     phone_id = os.environ.get("WA_PHONE_NUMBER_ID", "").strip()
     token = os.environ.get("WA_ACCESS_TOKEN", "").strip()
     to_num = "".join(ch for ch in os.environ.get("WA_TO_NUMBER", "") if ch.isdigit())
+    template_name = os.environ.get("WA_TEMPLATE_NAME", "").strip()
+    template_lang = os.environ.get("WA_TEMPLATE_LANG", "en_US").strip() or "en_US"
+
     if not (phone_id and token and to_num):
         print("[Alert] WhatsApp secrets not configured; skipping WhatsApp send.")
         return False
 
     url = f"https://graph.facebook.com/v23.0/{phone_id}/messages"
-    payload = {
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+
+    # 1. Try direct text message (works anytime within 24h of messaging your bot)
+    text_payload = {
         "messaging_product": "whatsapp",
         "to": to_num,
         "type": "text",
         "text": {"preview_url": False, "body": body_text},
     }
+    status, resp_body = _post_json(url, text_payload, headers)
+    if 200 <= status < 300:
+        print(f"[Alert] WhatsApp text sent: HTTP {status}")
+        return True
+
+    print(f"[Alert] WhatsApp text failed (HTTP {status}): {resp_body[:200]}")
+
+    # 2. Optional approved template fallback (bypasses Meta's 24-hour customer window)
+    if template_name:
+        tpl_payload = {
+            "messaging_product": "whatsapp",
+            "to": to_num,
+            "type": "template",
+            "template": {
+                "name": template_name,
+                "language": {"code": template_lang},
+            },
+        }
+        t_status, t_body = _post_json(url, tpl_payload, headers)
+        if 200 <= t_status < 300:
+            print(f"[Alert] WhatsApp template '{template_name}' sent: HTTP {t_status}")
+            return True
+        print(f"[Alert] WhatsApp template failed (HTTP {t_status}): {t_body[:200]}")
+
+    return False
+
+
+def send_ntfy_alert(title, body_text, urgent=True):
+    """Optional zero-config push alert via ntfy.sh (never expires like WhatsApp 24h window)."""
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic:
+        return False
+    url = f"https://ntfy.sh/{topic}"
     req = urllib.request.Request(
         url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        data=body_text.encode("utf-8"),
+        headers={
+            "Title": title,
+            "Priority": "high" if urgent else "default",
+            "Click": "https://syedbabarshahpk.github.io/hidaya-growth-dashboard/",
+        },
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            print(f"[Alert] WhatsApp sent: HTTP {resp.status}")
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            print(f"[Alert] ntfy push sent: HTTP {resp.status}")
             return 200 <= resp.status < 300
     except Exception as e:
-        print(f"[Alert] WhatsApp send failed: {e}")
+        print(f"[Alert] ntfy push failed: {e}")
         return False
+
+
+def dispatch_alert(title, body_text, urgent=True):
+    send_whatsapp_alert(body_text)
+    send_ntfy_alert(title, body_text, urgent=urgent)
 
 
 def main():
     checks = build_checks()
-    with ThreadPoolExecutor(max_workers=9) as pool:
+    with ThreadPoolExecutor(max_workers=10) as pool:
         results = list(pool.map(run_single_check, checks))
 
-    # Immediate 1.5s retry for any failed check to prevent false alarms
+    # Immediate 1.5s retry for any failed check to prevent transient false alarms
     failed_indices = [i for i, r in enumerate(results) if not r["ok"]]
     if failed_indices:
         time.sleep(1.5)
@@ -353,6 +565,19 @@ def main():
         "downCount": down_count,
         "avgLatencyMs": avg_latency,
         "overallUptimePct": overall_uptime,
+        "creditChecksEnabled": {
+            "groq": bool(os.environ.get("GROQ_API_KEY", "").strip()),
+            "gemini": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+            "googlePlaces": bool(os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()),
+        },
+        "alertsConfigured": {
+            "whatsapp": bool(
+                os.environ.get("WA_PHONE_NUMBER_ID", "").strip()
+                and os.environ.get("WA_ACCESS_TOKEN", "").strip()
+                and os.environ.get("WA_TO_NUMBER", "").strip()
+            ),
+            "ntfy": bool(os.environ.get("NTFY_TOPIC", "").strip()),
+        },
         "services": updated_services,
         "incidents": incidents,
     }
@@ -374,7 +599,7 @@ def main():
         for r in newly_down:
             lines.append(f"- [DOWN] *{r['name']}*\n  Impact: {r['feature']}\n  Error: {r['detail']} ({r['latencyMs']}ms)")
         lines.append("\nDashboard: https://syedbabarshahpk.github.io/hidaya-growth-dashboard/")
-        send_whatsapp_alert("\n".join(lines))
+        dispatch_alert(f"Hidaya API DOWN ({len(newly_down)} service)", "\n".join(lines), urgent=True)
 
     if reminders:
         lines = [
@@ -385,7 +610,7 @@ def main():
         ]
         for r in reminders:
             lines.append(f"- [DOWN {r['downtime']}] *{r['name']}*\n  Impact: {r['feature']}\n  Error: {r['detail']}")
-        send_whatsapp_alert("\n".join(lines))
+        dispatch_alert(f"Hidaya API STILL DOWN ({len(reminders)})", "\n".join(lines), urgent=True)
 
     if recovered:
         lines = [
@@ -396,7 +621,7 @@ def main():
         ]
         for r in recovered:
             lines.append(f"- [OK] *{r['name']}* (back online after {r['downtime']}, {r['latencyMs']}ms)")
-        send_whatsapp_alert("\n".join(lines))
+        dispatch_alert("Hidaya API RECOVERED", "\n".join(lines), urgent=False)
 
 
 if __name__ == "__main__":
