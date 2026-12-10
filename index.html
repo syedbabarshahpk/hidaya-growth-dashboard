@@ -151,14 +151,19 @@
                     <i data-lucide="message-square" class="w-4 h-4"></i>
                     <span>Q&A Discussion</span>
                 </button>
+                <button onclick="switchMainTab('health')" id="tabBtn-health" 
+                    class="flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                    <span id="tabHealthDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>API Health</span>
+                </button>
             </div>
 
-            <!-- Apple Connect Status Badge -->
+            <!-- Live API Health Status Badge -->
             <div class="hidden md:flex items-center space-x-3 text-xs text-slate-400 font-mono">
-                <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
-                    <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-                    <span>Apple Sales API: Connected</span>
-                </div>
+                <button onclick="switchMainTab('health')" id="headerApiStatusBtn" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 transition-all cursor-pointer">
+                    <span id="headerApiDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="headerApiText">APIs: Checking...</span>
+                </button>
             </div>
         </div>
     </header>
@@ -876,6 +881,94 @@
             </div>
         </div>
 
+        <!-- TAB 4: API HEALTH MONITOR -->
+        <div id="tab-health" class="space-y-6 hidden">
+            <!-- Overall Status Banner -->
+            <div id="healthBanner" class="glass-panel rounded-2xl p-6 border border-emerald-500/30 relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                    <div class="flex items-center space-x-4">
+                        <div id="healthBannerIconWrap" class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                            <i data-lucide="activity" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2.5">
+                                <h2 id="healthBannerTitle" class="text-xl font-bold text-white">Loading API Health...</h2>
+                                <span id="healthBannerPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">MONITORING 24/7</span>
+                            </div>
+                            <p id="healthBannerMeta" class="text-xs text-slate-400 mt-1 font-mono">Automated checks every 15 minutes via GitHub Actions + instant WhatsApp alerts on outages</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="runLiveApiCheck()" id="btnRunLiveCheck" class="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Run Live Check</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Summary KPIs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="glass-panel rounded-xl p-5 border border-slate-800/80">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Healthy Services</span>
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="healthKpiRatio" class="text-3xl font-extrabold text-white mt-3 font-mono">-- / --</div>
+                    <div id="healthKpiRatioSub" class="text-xs text-emerald-400 mt-2 font-medium">All critical app APIs</div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-5 border border-slate-800/80">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Avg Latency</span>
+                        <div class="w-9 h-9 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400"><i data-lucide="gauge" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="healthKpiLatency" class="text-3xl font-extrabold text-white mt-3 font-mono">-- ms</div>
+                    <div class="text-xs text-slate-400 mt-2">Across all 9 endpoints</div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-5 border border-slate-800/80">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rolling Uptime</span>
+                        <div class="w-9 h-9 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="healthKpiUptime" class="text-3xl font-extrabold text-white mt-3 font-mono">--%</div>
+                    <div class="text-xs text-slate-400 mt-2">Last 36 automated probes</div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-5 border border-slate-800/80">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Last Checked</span>
+                        <div class="w-9 h-9 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400"><i data-lucide="clock" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="healthKpiTime" class="text-lg font-bold text-white mt-3 font-mono">--</div>
+                    <div class="text-xs text-slate-400 mt-2">Auto-updates every 15m</div>
+                </div>
+            </div>
+
+            <!-- 9 Service Health Cards Grid -->
+            <div id="healthServicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="glass-panel rounded-xl p-6 border border-slate-800/80 text-sm text-slate-400">Loading service telemetry...</div>
+            </div>
+
+            <!-- Recent Incident Log -->
+            <div class="glass-panel rounded-2xl p-6 border border-slate-800/80">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
+                            <span>Incident & Recovery Log</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Automatic state-change alerts sent to WhatsApp whenever an API drops or recovers</p>
+                    </div>
+                </div>
+                <div id="healthIncidentsList" class="space-y-2.5 text-sm text-slate-400">
+                    No incidents recorded yet.
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <!-- FOOTER -->
@@ -905,9 +998,11 @@
             const socialTab = document.getElementById('tab-social');
             const appTab = document.getElementById('tab-app');
             const discTab = document.getElementById('tab-discussion');
+            const healthTab = document.getElementById('tab-health');
             const btnSocial = document.getElementById('tabBtn-social');
             const btnApp = document.getElementById('tabBtn-app');
             const btnDisc = document.getElementById('tabBtn-discussion');
+            const btnHealth = document.getElementById('tabBtn-health');
 
             const activeClass = 'flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-white bg-indigo-600 shadow-md shadow-indigo-600/30';
             const inactiveClass = 'flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50';
@@ -915,9 +1010,11 @@
             socialTab.classList.add('hidden');
             appTab.classList.add('hidden');
             if (discTab) discTab.classList.add('hidden');
+            if (healthTab) healthTab.classList.add('hidden');
             btnSocial.className = inactiveClass;
             btnApp.className = inactiveClass;
             if (btnDisc) btnDisc.className = inactiveClass;
+            if (btnHealth) btnHealth.className = inactiveClass;
 
             if (tab === 'social') {
                 socialTab.classList.remove('hidden');
@@ -928,6 +1025,10 @@
             } else if (tab === 'discussion') {
                 if (discTab) discTab.classList.remove('hidden');
                 if (btnDisc) btnDisc.className = activeClass;
+            } else if (tab === 'health') {
+                if (healthTab) healthTab.classList.remove('hidden');
+                if (btnHealth) btnHealth.className = activeClass;
+                loadApiHealth();
             }
         }
 
@@ -1461,7 +1562,220 @@
                     }
                 }
             });
+
+            // 5. Hydrate Live API Health Status on load
+            loadApiHealth();
         });
+
+        let cachedHealthDoc = null;
+
+        function renderApiHealth(doc, liveOverrides = {}) {
+            if (!doc || !Array.isArray(doc.services)) return;
+            const services = doc.services.map(s => liveOverrides[s.id] ? { ...s, ...liveOverrides[s.id] } : s);
+            const healthyCount = services.filter(s => s.ok).length;
+            const totalCount = services.length;
+            const downCount = totalCount - healthyCount;
+            const avgMs = Math.round(services.reduce((acc, s) => acc + (s.latencyMs || 0), 0) / Math.max(1, totalCount));
+            const isAllUp = downCount === 0;
+
+            // Update Header Status Pill & Tab Dot
+            const headerDot = document.getElementById('headerApiDot');
+            const headerText = document.getElementById('headerApiText');
+            const tabDot = document.getElementById('tabHealthDot');
+            if (headerDot && headerText) {
+                headerDot.className = isAllUp
+                    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+                    : 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+                headerText.textContent = isAllUp
+                    ? `APIs: ${healthyCount}/${totalCount} Operational`
+                    : `APIs: ${downCount} Down`;
+            }
+            if (tabDot) {
+                tabDot.className = isAllUp
+                    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+                    : 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+            }
+
+            // Banner
+            const banner = document.getElementById('healthBanner');
+            const bannerTitle = document.getElementById('healthBannerTitle');
+            const bannerPill = document.getElementById('healthBannerPill');
+            const bannerIconWrap = document.getElementById('healthBannerIconWrap');
+            const bannerMeta = document.getElementById('healthBannerMeta');
+            if (banner) {
+                banner.className = isAllUp
+                    ? 'glass-panel rounded-2xl p-6 border border-emerald-500/30 relative overflow-hidden'
+                    : 'glass-panel rounded-2xl p-6 border border-rose-500/50 relative overflow-hidden';
+                bannerTitle.textContent = isAllUp
+                    ? 'All Hidaya APIs Operational'
+                    : `${downCount} Hidaya API Service${downCount > 1 ? 's' : ''} Experiencing Issues`;
+                bannerPill.textContent = isAllUp ? 'ALL SYSTEMS GO' : 'OUTAGE DETECTED';
+                bannerPill.className = isAllUp
+                    ? 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                bannerIconWrap.className = isAllUp
+                    ? 'w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400'
+                    : 'w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400';
+                bannerMeta.textContent = `Last automated check: ${doc.checkedAtKsa || 'Just now'} • Runs every 15 min via GitHub Actions`;
+            }
+
+            // KPIs
+            const elRatio = document.getElementById('healthKpiRatio');
+            const elRatioSub = document.getElementById('healthKpiRatioSub');
+            if (elRatio) {
+                elRatio.textContent = `${healthyCount} / ${totalCount}`;
+                elRatioSub.textContent = isAllUp ? 'Zero active outages' : `${downCount} service(s) failing`;
+                elRatioSub.className = isAllUp ? 'text-xs text-emerald-400 mt-2 font-medium' : 'text-xs text-rose-400 mt-2 font-semibold';
+            }
+            const elLat = document.getElementById('healthKpiLatency');
+            if (elLat) elLat.textContent = `${avgMs} ms`;
+            const elUp = document.getElementById('healthKpiUptime');
+            if (elUp) elUp.textContent = `${doc.overallUptimePct ?? 100}%`;
+            const elTime = document.getElementById('healthKpiTime');
+            if (elTime) elTime.textContent = (doc.checkedAtKsa || '--').replace(' KSA', '');
+
+            // Service Cards
+            const grid = document.getElementById('healthServicesGrid');
+            if (grid) {
+                grid.innerHTML = services.map(s => {
+                    const ok = !!s.ok;
+                    const borderCls = ok ? 'border-slate-800/80 hover:border-emerald-500/30' : 'border-rose-500/50 bg-rose-950/20';
+                    const badgeCls = ok
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+                    const history = Array.isArray(s.history) && s.history.length > 0 ? s.history : [{ ok, ms: s.latencyMs }];
+                    const barsHtml = history.slice(-24).map(h => {
+                        const c = h.ok ? 'bg-emerald-400/85' : 'bg-rose-500';
+                        return `<span title="${h.ok ? 'OK' : 'DOWN'} • ${h.ms || 0}ms" class="h-5 flex-1 rounded-sm ${c}"></span>`;
+                    }).join('');
+                    return `
+                        <div class="glass-panel rounded-xl p-5 border ${borderCls} transition-all flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider text-indigo-300">${s.category || 'API'}</span>
+                                        <h4 class="text-sm font-bold text-white mt-0.5">${s.name}</h4>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${badgeCls} flex-shrink-0">
+                                        ${ok ? 'OPERATIONAL' : 'DOWN'}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1.5">${s.feature}</p>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+                                    <span>${s.detail || (ok ? 'OK' : 'Error')}</span>
+                                    <span class="${ok ? 'text-emerald-300' : 'text-rose-300'} font-semibold">${s.latencyMs || 0}ms</span>
+                                </div>
+                                <div class="flex items-center gap-1" title="Recent checks">${barsHtml}</div>
+                                <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 mt-1.5">
+                                    <span>${s.liveChecked ? 'Verified live now' : 'Uptime: ' + (s.uptimePct ?? 100) + '%'}</span>
+                                    <span>HTTP ${s.httpCode || '--'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Incident Log
+            const incEl = document.getElementById('healthIncidentsList');
+            if (incEl) {
+                const incidents = Array.isArray(doc.incidents) ? doc.incidents : [];
+                if (incidents.length === 0) {
+                    incEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 text-xs text-slate-400 font-mono">All 9 monitored services have been 100% healthy with zero recorded outages.</div>`;
+                } else {
+                    incEl.innerHTML = incidents.slice(0, 12).map(inc => {
+                        const isDown = inc.type === 'down';
+                        const pill = isDown
+                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                            : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                        return `
+                            <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center space-x-3">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${pill}">${isDown ? 'DOWN' : 'RECOVERED'}</span>
+                                    <div>
+                                        <div class="text-xs font-bold text-white">${inc.service}</div>
+                                        <div class="text-[11px] text-slate-400">${inc.feature} — ${inc.detail}</div>
+                                    </div>
+                                </div>
+                                <div class="text-[11px] font-mono text-slate-500">${inc.timeKsa || ''}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+            lucide.createIcons();
+        }
+
+        async function loadApiHealth() {
+            try {
+                const res = await fetch(`api_health.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                cachedHealthDoc = await res.json();
+                renderApiHealth(cachedHealthDoc);
+            } catch (e) {
+                console.warn('Could not load api_health.json:', e);
+            }
+        }
+
+        async function runLiveApiCheck() {
+            const btn = document.getElementById('btnRunLiveCheck');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Checking Live...</span>';
+                lucide.createIcons();
+            }
+
+            await loadApiHealth();
+
+            // Also run direct live browser checks on CORS-enabled APIs for instant verification
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = now.getMonth() + 1;
+            const liveChecks = [
+                { id: 'aladhan_calendar_canonical', url: `https://api.aladhan.com/v1/calendarByCity/${y}/${m}?city=Doha&country=QA&method=4&school=0` },
+                { id: 'aladhan_calendar_legacy_prod', url: `https://api.aladhan.com/v1/calendarByCity?city=Doha&country=QA&month=${m}&year=${y}&method=4&school=0` },
+                { id: 'quran_chapters', url: 'https://api.quran.com/api/v4/chapters?language=en' },
+                { id: 'quran_tafsir', url: 'https://api.quran.com/api/v4/tafsirs/169/by_ayah/1:1' },
+                { id: 'qurancdn_gapless_audio', url: 'https://api.qurancdn.com/api/qdc/audio/reciters/7/audio_files?chapter=1&segments=true' },
+            ];
+
+            const overrides = {};
+            await Promise.all(liveChecks.map(async (c) => {
+                const t0 = performance.now();
+                try {
+                    const r = await fetch(c.url, { cache: 'no-store' });
+                    const ms = Math.round(performance.now() - t0);
+                    overrides[c.id] = {
+                        ok: r.ok,
+                        httpCode: r.status,
+                        latencyMs: ms,
+                        detail: r.ok ? 'Live OK' : `HTTP ${r.status}`,
+                        liveChecked: true,
+                    };
+                } catch (err) {
+                    const ms = Math.round(performance.now() - t0);
+                    overrides[c.id] = {
+                        ok: false,
+                        httpCode: 0,
+                        latencyMs: ms,
+                        detail: 'Network error',
+                        liveChecked: true,
+                    };
+                }
+            }));
+
+            if (cachedHealthDoc) {
+                renderApiHealth(cachedHealthDoc, overrides);
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Run Live Check</span>';
+                lucide.createIcons();
+            }
+        }
     </script>
 </body>
 </html>
