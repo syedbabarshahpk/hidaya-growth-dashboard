@@ -591,36 +591,36 @@ def main():
 
     if newly_down:
         lines = [
-            "*HIDAYA API ALERT — SERVICE DOWN*",
+            "🔴⬇️ *HIDAYA API ALERT — SERVICE DOWN*",
             "───────────────",
             f"Time: {now_ksa}",
             "",
         ]
         for r in newly_down:
-            lines.append(f"- [DOWN] *{r['name']}*\n  Impact: {r['feature']}\n  Error: {r['detail']} ({r['latencyMs']}ms)")
+            lines.append(f"🔴⬇️ *{r['name']}*\n  Impact: {r['feature']}\n  Error: {r['detail']} ({r['latencyMs']}ms)")
         lines.append("\nDashboard: https://syedbabarshahpk.github.io/hidaya-growth-dashboard/")
         dispatch_alert(f"Hidaya API DOWN ({len(newly_down)} service)", "\n".join(lines), urgent=True)
 
     if reminders:
         lines = [
-            "*HIDAYA API ALERT — STILL DOWN*",
+            "🔴⬇️ *HIDAYA API ALERT — STILL DOWN*",
             "───────────────",
             f"Time: {now_ksa}",
             "",
         ]
         for r in reminders:
-            lines.append(f"- [DOWN {r['downtime']}] *{r['name']}*\n  Impact: {r['feature']}\n  Error: {r['detail']}")
+            lines.append(f"🔴⬇️ *{r['name']}* (down {r['downtime']})\n  Impact: {r['feature']}\n  Error: {r['detail']}")
         dispatch_alert(f"Hidaya API STILL DOWN ({len(reminders)})", "\n".join(lines), urgent=True)
 
     if recovered:
         lines = [
-            "*HIDAYA API RECOVERED*",
+            "🟢⬆️ *HIDAYA API RECOVERED*",
             "───────────────",
             f"Time: {now_ksa}",
             "",
         ]
         for r in recovered:
-            lines.append(f"- [OK] *{r['name']}* (back online after {r['downtime']}, {r['latencyMs']}ms)")
+            lines.append(f"🟢⬆️ *{r['name']}* (back online after {r['downtime']}, {r['latencyMs']}ms)")
         dispatch_alert("Hidaya API RECOVERED", "\n".join(lines), urgent=False)
 
 
