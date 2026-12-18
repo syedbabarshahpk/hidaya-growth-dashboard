@@ -1,12 +1,12 @@
 {
-  "checkedAtIso": "2026-12-18T02:45:17Z",
-  "checkedAtKsa": "2026-12-18 05:45 KSA",
-  "overallStatus": "degraded",
-  "healthyCount": 8,
+  "checkedAtIso": "2026-12-18T09:12:28Z",
+  "checkedAtKsa": "2026-12-18 12:12 KSA",
+  "overallStatus": "operational",
+  "healthyCount": 10,
   "totalCount": 10,
-  "downCount": 2,
-  "avgLatencyMs": 91,
-  "overallUptimePct": 96.7,
+  "downCount": 0,
+  "avgLatencyMs": 297,
+  "overallUptimePct": 96.8,
   "creditChecksEnabled": {
     "groq": false,
     "gemini": false,
@@ -22,14 +22,14 @@
       "name": "Aladhan Prayer Calendar (v2.2+)",
       "category": "Prayer Times",
       "feature": "Home Prayer Times & Notifications",
-      "ok": false,
-      "httpCode": 500,
-      "latencyMs": 21,
-      "detail": "HTTP 500",
-      "status": "down",
-      "downSince": 1797537569,
-      "lastAlertAt": 1797561917,
-      "uptimePct": 83.3,
+      "ok": true,
+      "httpCode": 200,
+      "latencyMs": 410,
+      "detail": "OK",
+      "status": "up",
+      "downSince": null,
+      "lastAlertAt": 0,
+      "uptimePct": 84.2,
       "history": [
         {
           "ok": true,
@@ -120,6 +120,11 @@
           "ok": false,
           "ms": 21,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 410,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -128,14 +133,14 @@
       "name": "Aladhan Prayer Calendar (PROD)",
       "category": "Prayer Times",
       "feature": "Live App Store / Play Store Prayer Times",
-      "ok": false,
-      "httpCode": 500,
-      "latencyMs": 31,
-      "detail": "HTTP 500",
-      "status": "down",
-      "downSince": 1797537569,
-      "lastAlertAt": 1797561917,
-      "uptimePct": 83.3,
+      "ok": true,
+      "httpCode": 200,
+      "latencyMs": 589,
+      "detail": "OK",
+      "status": "up",
+      "downSince": null,
+      "lastAlertAt": 0,
+      "uptimePct": 84.2,
       "history": [
         {
           "ok": true,
@@ -226,6 +231,11 @@
           "ok": false,
           "ms": 31,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 589,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -236,7 +246,7 @@
       "feature": "Surah Index, Arabic Uthmani & Translations",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 91,
+      "latencyMs": 174,
       "detail": "114 chapters",
       "status": "up",
       "downSince": null,
@@ -332,6 +342,11 @@
           "ok": true,
           "ms": 91,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 174,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -342,7 +357,7 @@
       "feature": "English Ayah Tafseer (ID 169)",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 83,
+      "latencyMs": 182,
       "detail": "OK",
       "status": "up",
       "downSince": null,
@@ -438,6 +453,11 @@
           "ok": true,
           "ms": 83,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 182,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -448,7 +468,7 @@
       "feature": "Gapless Surah Recitation & Word Highlighting",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 90,
+      "latencyMs": 148,
       "detail": "OK",
       "status": "up",
       "downSince": null,
@@ -544,6 +564,11 @@
           "ok": true,
           "ms": 90,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 148,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -554,7 +579,7 @@
       "feature": "Per-Ayah & Reciter Preview MP3s",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 172,
+      "latencyMs": 206,
       "detail": "HTTP 200",
       "status": "up",
       "downSince": null,
@@ -650,6 +675,11 @@
           "ok": true,
           "ms": 172,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 206,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -660,7 +690,7 @@
       "feature": "City Picker & Geolocation Search",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 249,
+      "latencyMs": 631,
       "detail": "OK",
       "status": "up",
       "downSince": null,
@@ -756,6 +786,11 @@
           "ok": true,
           "ms": 249,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 631,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -766,7 +801,7 @@
       "feature": "Idrak AI, Hadith Search & Tafseer",
       "ok": true,
       "httpCode": 401,
-      "latencyMs": 97,
+      "latencyMs": 219,
       "detail": "Edge Only (401) - add GROQ_API_KEY for credit check",
       "status": "up",
       "downSince": null,
@@ -862,6 +897,11 @@
           "ok": true,
           "ms": 97,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 219,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -872,7 +912,7 @@
       "feature": "Umrah Q&A & AI Fallback",
       "ok": true,
       "httpCode": 403,
-      "latencyMs": 31,
+      "latencyMs": 204,
       "detail": "Edge Only (403) - add GEMINI_API_KEY for credit check",
       "status": "up",
       "downSince": null,
@@ -968,6 +1008,11 @@
           "ok": true,
           "ms": 31,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 204,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     },
@@ -978,7 +1023,7 @@
       "feature": "Mosque Finder & Google Cloud Billing",
       "ok": true,
       "httpCode": 403,
-      "latencyMs": 43,
+      "latencyMs": 210,
       "detail": "Edge Only (403) - add GOOGLE_MAPS_API_KEY for billing check",
       "status": "up",
       "downSince": null,
@@ -1069,11 +1114,32 @@
           "ok": true,
           "ms": 43,
           "t": "2026-12-18T02:45:17Z"
+        },
+        {
+          "ok": true,
+          "ms": 210,
+          "t": "2026-12-18T09:12:28Z"
         }
       ]
     }
   ],
   "incidents": [
+    {
+      "type": "recovered",
+      "service": "Aladhan Prayer Calendar (PROD)",
+      "feature": "Live App Store / Play Store Prayer Times",
+      "detail": "Back online after 13h 12m",
+      "timeKsa": "2026-12-18 12:12 KSA",
+      "timestamp": "2026-12-18T09:12:28Z"
+    },
+    {
+      "type": "recovered",
+      "service": "Aladhan Prayer Calendar (v2.2+)",
+      "feature": "Home Prayer Times & Notifications",
+      "detail": "Back online after 13h 12m",
+      "timeKsa": "2026-12-18 12:12 KSA",
+      "timestamp": "2026-12-18T09:12:28Z"
+    },
     {
       "type": "down",
       "service": "Aladhan Prayer Calendar (PROD)",
