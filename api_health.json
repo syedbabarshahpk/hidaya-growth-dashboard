@@ -1,12 +1,12 @@
 {
-  "checkedAtIso": "2026-12-20T13:04:13Z",
-  "checkedAtKsa": "2026-12-20 16:04 KSA",
+  "checkedAtIso": "2026-12-20T17:46:36Z",
+  "checkedAtKsa": "2026-12-20 20:46 KSA",
   "overallStatus": "operational",
   "healthyCount": 10,
   "totalCount": 10,
   "downCount": 0,
-  "avgLatencyMs": 223,
-  "overallUptimePct": 98.0,
+  "avgLatencyMs": 271,
+  "overallUptimePct": 98.1,
   "creditChecksEnabled": {
     "groq": false,
     "gemini": false,
@@ -24,12 +24,12 @@
       "feature": "Home Prayer Times & Notifications",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 380,
+      "latencyMs": 969,
       "detail": "OK",
       "status": "up",
       "downSince": null,
       "lastAlertAt": 0,
-      "uptimePct": 90.0,
+      "uptimePct": 90.3,
       "history": [
         {
           "ok": true,
@@ -180,6 +180,11 @@
           "ok": true,
           "ms": 380,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 969,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -190,12 +195,12 @@
       "feature": "Live App Store / Play Store Prayer Times",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 494,
+      "latencyMs": 674,
       "detail": "OK",
       "status": "up",
       "downSince": null,
       "lastAlertAt": 0,
-      "uptimePct": 90.0,
+      "uptimePct": 90.3,
       "history": [
         {
           "ok": true,
@@ -346,6 +351,11 @@
           "ok": true,
           "ms": 494,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 674,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -356,7 +366,7 @@
       "feature": "Surah Index, Arabic Uthmani & Translations",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 103,
+      "latencyMs": 50,
       "detail": "114 chapters",
       "status": "up",
       "downSince": null,
@@ -512,6 +522,11 @@
           "ok": true,
           "ms": 103,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 50,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -522,7 +537,7 @@
       "feature": "English Ayah Tafseer (ID 169)",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 104,
+      "latencyMs": 48,
       "detail": "OK",
       "status": "up",
       "downSince": null,
@@ -678,6 +693,11 @@
           "ok": true,
           "ms": 104,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 48,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -688,7 +708,7 @@
       "feature": "Gapless Surah Recitation & Word Highlighting",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 124,
+      "latencyMs": 55,
       "detail": "OK",
       "status": "up",
       "downSince": null,
@@ -844,6 +864,11 @@
           "ok": true,
           "ms": 124,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 55,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -854,7 +879,7 @@
       "feature": "Per-Ayah & Reciter Preview MP3s",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 175,
+      "latencyMs": 147,
       "detail": "HTTP 200",
       "status": "up",
       "downSince": null,
@@ -1010,6 +1035,11 @@
           "ok": true,
           "ms": 175,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 147,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -1020,7 +1050,7 @@
       "feature": "City Picker & Geolocation Search",
       "ok": true,
       "httpCode": 200,
-      "latencyMs": 581,
+      "latencyMs": 609,
       "detail": "OK",
       "status": "up",
       "downSince": null,
@@ -1176,6 +1206,11 @@
           "ok": true,
           "ms": 581,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 609,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -1186,7 +1221,7 @@
       "feature": "Idrak AI, Hadith Search & Tafseer",
       "ok": true,
       "httpCode": 401,
-      "latencyMs": 147,
+      "latencyMs": 60,
       "detail": "Edge Only (401) - add GROQ_API_KEY for credit check",
       "status": "up",
       "downSince": null,
@@ -1342,6 +1377,11 @@
           "ok": true,
           "ms": 147,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 60,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -1352,7 +1392,7 @@
       "feature": "Umrah Q&A & AI Fallback",
       "ok": true,
       "httpCode": 403,
-      "latencyMs": 55,
+      "latencyMs": 54,
       "detail": "Edge Only (403) - add GEMINI_API_KEY for credit check",
       "status": "up",
       "downSince": null,
@@ -1508,6 +1548,11 @@
           "ok": true,
           "ms": 55,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 54,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     },
@@ -1518,7 +1563,7 @@
       "feature": "Mosque Finder & Google Cloud Billing",
       "ok": true,
       "httpCode": 403,
-      "latencyMs": 64,
+      "latencyMs": 46,
       "detail": "Edge Only (403) - add GOOGLE_MAPS_API_KEY for billing check",
       "status": "up",
       "downSince": null,
@@ -1669,6 +1714,11 @@
           "ok": true,
           "ms": 64,
           "t": "2026-12-20T13:04:13Z"
+        },
+        {
+          "ok": true,
+          "ms": 46,
+          "t": "2026-12-20T17:46:36Z"
         }
       ]
     }
